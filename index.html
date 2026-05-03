@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>SLOT MONITOR</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+:root{--bg:#02040e;--sur:#040710;--cy:#00f5ff;--mg:#ff00cc;--ye:#ffe600;--gn:#00ff99;--rd:#ff1744;--cd:#006070;--ck:#031520;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--cy);font-family:'Share Tech Mono',monospace;min-height:100vh;padding:14px;overflow-x:hidden;}
+#pc{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.gbg{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(0,245,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,0.03) 1px,transparent 1px);background-size:44px 44px;animation:gd 16s linear infinite;}
+@keyframes gd{to{background-position:44px 44px;}}
+.sl{position:fixed;inset:0;z-index:9999;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.12) 3px,rgba(0,0,0,0.12) 4px);}
+.vg{position:fixed;inset:0;z-index:9998;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,0.8) 100%);}
+.sw{position:fixed;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--cy),transparent);box-shadow:0 0 18px var(--cy);animation:sd 5s linear infinite;z-index:9997;pointer-events:none;}
+@keyframes sd{0%{top:-3px;opacity:0}4%{opacity:1}96%{opacity:1}100%{top:100vh;opacity:0}}
+/* BOOT */
+#boot{position:fixed;inset:0;z-index:99999;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;}
+#boot.done{animation:bf 0.4s 3.8s ease forwards;}
+@keyframes bf{to{opacity:0;pointer-events:none;display:none;}}
+#bt{font-size:12px;color:var(--cy);letter-spacing:0.15em;line-height:2;white-space:pre;}
+.bw{width:260px;height:3px;background:var(--ck);border:1px solid var(--cd);}
+.bb{height:100%;width:0;background:var(--cy);box-shadow:0 0 10px var(--cy);transition:width 3.4s ease;}
+/* SCREEN */
+.sc{max-width:840px;margin:0 auto;position:relative;z-index:1;}
+.hd{text-align:center;margin-bottom:18px;cursor:pointer;user-select:none;}
+.hd h1{font-family:'Orbitron',sans-serif;font-size:clamp(14px,4vw,24px);font-weight:900;color:var(--cy);text-shadow:0 0 10px var(--cy),0 0 40px rgba(0,245,255,0.3);letter-spacing:0.1em;}
+.hd .sub{font-size:8px;color:var(--cd);letter-spacing:0.3em;margin-top:4px;}
+.hd:hover h1{text-shadow:0 0 18px var(--cy),0 0 60px rgba(0,245,255,0.4);}
+/* TABS */
+.tr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;}
+.tb{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;padding:7px 11px;border:1px solid var(--ck);background:var(--sur);color:var(--cd);cursor:pointer;letter-spacing:0.1em;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%);transition:all 0.2s;}
+.tb:hover{color:var(--cy);border-color:var(--cd);}
+.tb.act{background:rgba(0,245,255,0.08);color:var(--cy);border-color:var(--cy);box-shadow:0 0 12px rgba(0,245,255,0.2);}
+.tb.pos{border-color:rgba(0,255,153,0.25);color:rgba(0,255,153,0.6);}
+.tb.pos.act{background:rgba(0,255,153,0.07);color:var(--gn);border-color:var(--gn);box-shadow:0 0 12px rgba(0,255,153,0.2);}
+.tb.neg{border-color:rgba(255,23,68,0.2);color:rgba(255,23,68,0.5);}
+.tb.neg.act{background:rgba(255,23,68,0.06);color:var(--rd);border-color:var(--rd);}
+.rbtns{display:flex;gap:6px;flex-wrap:wrap;}
+.tb-wrap{position:relative;display:inline-flex;align-items:center;}
+.tb-del{position:absolute;top:-5px;right:-5px;width:15px;height:15px;border-radius:50%;background:var(--rd);border:none;color:#fff;font-size:9px;line-height:15px;text-align:center;cursor:pointer;display:none;z-index:10;padding:0;}
+.tb-wrap:hover .tb-del{display:block;}
+.addtb{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;padding:4px 10px;border:1px dashed rgba(0,245,255,0.3);background:none;color:rgba(0,245,255,0.4);cursor:pointer;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%);transition:all 0.2s;align-self:center;}
+.addtb:hover{color:var(--cy);border-color:var(--cy);}
+.abtn{font-family:'Orbitron',sans-serif;font-size:9px;font-weight:700;padding:7px 11px;border:1px solid var(--mg);background:rgba(255,0,204,0.06);color:var(--mg);cursor:pointer;letter-spacing:0.08em;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%);transition:all 0.2s;white-space:nowrap;}
+.abtn:hover{background:rgba(255,0,204,0.15);}
+.ebtn{font-family:'Orbitron',sans-serif;font-size:9px;font-weight:700;padding:7px 11px;border:1px solid rgba(255,230,0,0.4);background:rgba(255,230,0,0.05);color:var(--ye);cursor:pointer;letter-spacing:0.08em;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%);transition:all 0.2s;white-space:nowrap;}
+.ebtn:hover{background:rgba(255,230,0,0.12);}
+/* EMPTY STATE */
+#emptyState{display:none;text-align:center;padding:60px 20px;}
+#emptyState.sh{display:block;}
+.es-icon{font-size:48px;margin-bottom:16px;opacity:0.3;}
+.es-title{font-family:'Orbitron',sans-serif;font-size:14px;color:var(--cd);letter-spacing:0.2em;margin-bottom:8px;}
+.es-sub{font-size:10px;color:var(--ck);letter-spacing:0.15em;margin-bottom:24px;line-height:1.8;}
+.es-btn{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;padding:10px 20px;border:1px solid var(--cy);background:rgba(0,245,255,0.06);color:var(--cy);cursor:pointer;letter-spacing:0.1em;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);transition:all 0.2s;}
+.es-btn:hover{background:rgba(0,245,255,0.14);}
+/* PANEL */
+.pn{display:none;}.pn.act{display:block;}
+/* STATS */
+.sts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.st{position:relative;overflow:hidden;background:var(--sur);border:1px solid var(--ck);padding:11px 12px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);}
+.st::after{content:'';position:absolute;left:0;right:0;height:60px;background:linear-gradient(180deg,transparent,rgba(0,245,255,0.07),transparent);top:-60px;animation:ss 2.8s ease-in-out infinite;}
+.st:nth-child(2)::after{animation-delay:-0.9s}.st:nth-child(3)::after{animation-delay:-1.8s}
+@keyframes ss{to{top:120%}}
+.st::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cy),transparent);animation:lp 1.8s ease-in-out infinite;}
+.st:nth-child(2)::before{animation-delay:-0.6s}.st:nth-child(3)::before{animation-delay:-1.2s}
+@keyframes lp{0%,100%{opacity:0.15}50%{opacity:1}}
+.sl2{font-size:7px;color:var(--cd);letter-spacing:0.2em;margin-bottom:5px;}
+.sv{font-family:'Orbitron',sans-serif;font-size:clamp(13px,3vw,21px);font-weight:700;line-height:1;letter-spacing:0.03em;}
+.pos{color:var(--gn);text-shadow:0 0 12px rgba(0,255,153,0.7);}
+.neg{color:var(--rd);text-shadow:0 0 12px rgba(255,23,68,0.7);}
+/* RANK */
+.rb{position:relative;overflow:hidden;background:var(--sur);border:1px solid var(--ck);padding:14px;margin-bottom:12px;clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,24px 100%,0 calc(100% - 24px));}
+.bl{font-size:7px;color:var(--cd);letter-spacing:0.25em;margin-bottom:10px;}
+.ri{display:flex;align-items:center;gap:9px;padding:5px 0;border-bottom:1px solid rgba(0,40,60,0.6);}
+.ri:last-child{border-bottom:none;}
+.rn{font-family:'Orbitron',sans-serif;font-size:10px;width:20px;text-align:center;flex-shrink:0;}
+.ru{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;width:52px;flex-shrink:0;cursor:pointer;}
+.rbw{flex:1;height:4px;background:rgba(0,245,255,0.05);overflow:hidden;}
+.rbb{height:100%;}
+.rv{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;min-width:70px;text-align:right;flex-shrink:0;}
+/* CHART */
+.cb{position:relative;overflow:hidden;background:var(--sur);border:1px solid var(--ck);padding:16px 10px 10px;margin-bottom:12px;clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,24px 100%,0 calc(100% - 24px));}
+.cb::after{content:'';position:absolute;top:22px;right:0;width:2px;height:50px;background:linear-gradient(180deg,var(--cy),transparent);animation:cp 2s ease-in-out infinite alternate;}
+@keyframes cp{from{opacity:0.3;height:28px}to{opacity:1;height:55px}}
+canvas{width:100%!important;display:block;}
+/* TABLE */
+.tbl{position:relative;overflow:hidden;background:var(--sur);border:1px solid var(--ck);clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,0 100%);}
+.tblh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px 0;}
+.tblhl{font-size:7px;color:var(--cd);letter-spacing:0.25em;}
+.edtbtn{font-family:'Orbitron',sans-serif;font-size:8px;padding:3px 8px;border:1px solid rgba(255,230,0,0.3);background:rgba(255,230,0,0.04);color:var(--ye);cursor:pointer;transition:all 0.2s;}
+.edtbtn:hover{background:rgba(255,230,0,0.1);}
+table{width:100%;border-collapse:collapse;margin-top:4px;}
+th{font-family:'Orbitron',sans-serif;font-size:7px;color:var(--cd);letter-spacing:0.2em;padding:9px 10px 7px;text-align:center;border-bottom:1px solid var(--ck);font-weight:400;}
+td{font-size:11px;padding:6px 10px;text-align:center;border-bottom:1px solid rgba(0,24,48,0.8);}
+tr:hover td{background:rgba(0,245,255,0.04);}
+tr:last-child td{border-bottom:none;}
+.dc{color:var(--cd);font-size:10px;}
+/* MODAL */
+.mo{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,0.88);display:none;align-items:center;justify-content:center;padding:14px;}
+.mo.sh{display:flex;}
+.md{background:var(--sur);border:1px solid var(--mg);padding:20px;width:min(400px,100%);max-height:90vh;overflow-y:auto;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));}
+.md.ye{border-color:var(--ye);}
+.md.cy{border-color:var(--cy);}
+.mt{font-family:'Orbitron',sans-serif;font-size:11px;color:var(--mg);letter-spacing:0.2em;margin-bottom:16px;}
+.md.ye .mt{color:var(--ye);}
+.md.cy .mt{color:var(--cy);}
+.mr{margin-bottom:11px;}
+.ml{font-size:8px;color:var(--cd);letter-spacing:0.18em;margin-bottom:4px;}
+.md select,.md input,.md textarea{width:100%;background:#020816;border:1px solid var(--ck);color:var(--cy);font-family:'Share Tech Mono',monospace;font-size:13px;padding:7px 9px;outline:none;resize:vertical;}
+.md select:focus,.md input:focus,.md textarea:focus{border-color:var(--cy);}
+.md select option{background:var(--bg);}
+.mbs{display:flex;gap:8px;margin-top:16px;}
+.mok{flex:1;font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;padding:9px;border:1px solid var(--cy);background:rgba(0,245,255,0.08);color:var(--cy);cursor:pointer;letter-spacing:0.1em;transition:all 0.2s;}
+.mok:hover{background:rgba(0,245,255,0.18);}
+.mok.ye{border-color:var(--ye);background:rgba(255,230,0,0.06);color:var(--ye);}
+.mok.ye:hover{background:rgba(255,230,0,0.15);}
+.mca{flex:1;font-family:'Orbitron',sans-serif;font-size:10px;padding:9px;border:1px solid var(--ck);background:transparent;color:var(--cd);cursor:pointer;letter-spacing:0.1em;transition:all 0.2s;}
+.mca:hover{color:var(--cy);}
+.mm{font-size:9px;margin-top:7px;min-height:14px;letter-spacing:0.08em;}
+/* EDIT TABS */
+.etabs{display:flex;border-bottom:1px solid var(--ck);margin-bottom:12px;}
+.etb{font-family:'Orbitron',sans-serif;font-size:9px;padding:6px 10px;background:none;border:none;color:var(--cd);cursor:pointer;letter-spacing:0.1em;border-bottom:2px solid transparent;transition:all 0.2s;}
+.etb.act{color:var(--ye);border-bottom-color:var(--ye);}
+.ep{display:none;}.ep.act{display:block;}
+.ule{display:flex;flex-direction:column;gap:5px;margin-bottom:8px;max-height:180px;overflow-y:auto;}
+.uli{display:flex;align-items:center;gap:6px;padding:5px 7px;background:rgba(0,245,255,0.03);border:1px solid rgba(0,245,255,0.07);}
+.uli input{flex:1;min-width:0;background:#020816;border:1px solid var(--ck);color:var(--cy);font-family:'Share Tech Mono',monospace;font-size:12px;padding:5px 7px;outline:none;}
+.db{background:none;border:1px solid rgba(255,23,68,0.3);color:rgba(255,23,68,0.5);font-size:11px;width:24px;height:24px;cursor:pointer;flex-shrink:0;transition:all 0.2s;}
+.db:hover{color:var(--rd);border-color:var(--rd);}
+.sadd{width:100%;font-family:'Orbitron',sans-serif;font-size:9px;padding:6px;border:1px dashed rgba(0,245,255,0.2);background:none;color:rgba(0,245,255,0.4);cursor:pointer;margin-bottom:7px;transition:all 0.2s;}
+.sadd:hover{color:var(--cy);border-color:var(--cy);}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px;}
+.ch{font-family:'Orbitron',sans-serif;font-size:9px;padding:4px 9px;border:1px solid var(--ck);background:none;color:var(--cd);cursor:pointer;transition:all 0.2s;}
+.ch.act{border-color:var(--ye);color:var(--ye);background:rgba(255,230,0,0.06);}
+.ht{font-size:8px;color:var(--cd);letter-spacing:0.08em;line-height:1.8;margin-top:5px;}
+.ht code{color:rgba(0,245,255,0.5);background:rgba(0,245,255,0.05);padding:0 3px;}
+/* TITLE EDIT MODAL */
+#titleMo .mt{color:var(--cy);}
+/* TOAST */
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(14px);font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:0.1em;padding:7px 16px;z-index:99999;opacity:0;pointer-events:none;transition:opacity 0.35s,transform 0.35s;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));}
+.ft{margin-top:12px;display:flex;justify-content:space-between;font-size:7px;color:var(--ck);letter-spacing:0.12em;padding-top:8px;border-top:1px solid var(--ck);}
+@keyframes bk{50%{opacity:0}}.blk{animation:bk 0.8s step-end infinite;}
+.hint{font-size:7px;color:var(--ck);letter-spacing:0.1em;margin-top:5px;text-align:center;}
+</style>
+</head>
+<body>
+<div id="boot"><div id="bt"></div><div class="bw"><div class="bb" id="bb"></div></div></div>
+<canvas id="pc"></canvas>
+<div class="gbg"></div><div class="sl"></div><div class="vg"></div><div class="sw"></div>
+<div id="toast"></div>
+
+<div class="sc">
+  <div class="hd" onclick="openTitleEdit()" title="クリックでタイトル編集">
+    <h1 id="ttl">SLOT MONITOR</h1>
+    <div class="sub" id="sub">DIFF DASHBOARD // CLICK TO EDIT TITLE</div>
+  </div>
+
+  <div class="tr">
+    <div class="tabs" id="tabsEl"></div>
+    <div class="rbtns">
+      <button class="ebtn" onclick="openEdit()">⚙ EDIT</button>
+      <button class="abtn" id="addDataBtn" onclick="openAdd()" style="display:none">＋ DATA INPUT</button>
+    </div>
+  </div>
+
+  <!-- EMPTY STATE -->
+
+  <div id="emptyState" class="sh">
+    <div class="es-icon">◈</div>
+    <div class="es-title">NO UNITS REGISTERED</div>
+    <div class="es-sub">台番号を追加してデータ入力を開始してください<br>ADD UNITS TO BEGIN TRACKING</div>
+    <button class="es-btn" onclick="openQuick()">＋ ADD FIRST UNIT</button>
+  </div>
+
+  <!-- TITLE EDIT MODAL -->
+
+  <div class="mo" id="titleMo">
+    <div class="md cy">
+      <div class="mt">// EDIT TITLE</div>
+      <div class="mr"><div class="ml">MAIN TITLE</div><input id="tTtl" type="text" placeholder="例: GOD EATER // SLOT MONITOR"></div>
+      <div class="mr"><div class="ml">SUB TITLE</div><input id="tSub" type="text" placeholder="例: NEURAL INTERFACE // DIFF DASHBOARD"></div>
+      <div class="mbs">
+        <button class="mca" onclick="closeTitleEdit()">CANCEL</button>
+        <button class="mok" onclick="applyTitle()">APPLY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD MODAL -->
+
+  <div class="mo" id="addMo">
+    <div class="md">
+      <div class="mt">// DATA INPUT</div>
+      <div class="mr"><div class="ml">UNIT</div><select id="mUnit"></select></div>
+      <div class="mr"><div class="ml">DATE (例: 4/26)</div><input id="mDate" type="text" placeholder="4/26"></div>
+      <div class="mr"><div class="ml">差枚</div><input id="mDiff" type="number" placeholder="1234"></div>
+      <div class="mm" id="mMsg"></div>
+      <div class="mbs"><button class="mca" onclick="closeAdd()">CANCEL</button><button class="mok" onclick="submitData()">CONFIRM</button></div>
+    </div>
+  </div>
+
+  <!-- EDIT MODAL -->
+
+  <div class="mo" id="editMo">
+    <div class="md ye">
+      <div class="mt">// EDIT DASHBOARD</div>
+      <div class="etabs">
+        <button class="etb act" onclick="setEtab(0)">TITLE</button>
+        <button class="etb" onclick="setEtab(1)">UNITS</button>
+        <button class="etb" onclick="setEtab(2)">DATA</button>
+      </div>
+      <div class="ep act" id="ep0">
+        <div class="mr"><div class="ml">MAIN TITLE</div><input id="eTtl" type="text"></div>
+        <div class="mr"><div class="ml">SUB TITLE</div><input id="eSub" type="text"></div>
+      </div>
+      <div class="ep" id="ep1">
+        <div class="ml" style="margin-bottom:7px">UNIT LIST</div>
+        <div class="ule" id="uleEl"></div>
+        <button class="sadd" onclick="addUnitRow()">＋ ADD UNIT</button>
+        <div class="ht">台番変更時はデータ引き継ぎ。削除するとデータも消えます。</div>
+      </div>
+      <div class="ep" id="ep2">
+        <div class="ml" style="margin-bottom:7px">SELECT UNIT</div>
+        <div class="chips" id="chipsEl"></div>
+        <div class="ml" style="margin-bottom:5px">差枚データ (日付,差枚)</div>
+        <textarea id="dta" rows="9" style="font-size:11px;line-height:1.6" placeholder="4/8,-2004&#10;4/9,5107"></textarea>
+        <div class="mm" id="dtaMsg"></div>
+        <div class="ht">1行1日: <code>日付,差枚</code> 例: <code>4/8,-2004</code><br>累積は自動計算。</div>
+      </div>
+      <div class="mbs">
+        <button class="mca" onclick="closeEdit()">CANCEL</button>
+        <button class="mok ye" onclick="applyEdit()">▶ APPLY &amp; SAVE</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rankBox-wrap"></div>
+  <div id="panels"></div>
+
+  <!-- QUICK ADD UNIT MODAL -->
+
+  <div class="mo" id="quMo">
+    <div class="md">
+      <div class="mt">// ADD UNIT</div>
+      <div class="mr"><div class="ml">台番号</div><input id="quName" type="text" placeholder="例: 1161" maxlength="10"></div>
+      <div class="mm" id="quMsg"></div>
+      <div class="mbs">
+        <button class="mca" onclick="closeQuick()">CANCEL</button>
+        <button class="mok" onclick="submitQuick()">ADD</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ft">
+    <span id="footerVer">GHOST PROTOCOL v4.2 // NEURAL LINK ESTABLISHED</span>
+    <span><span class="blk" style="color:var(--rd)">◆</span> REC</span>
+  </div>
+</div>
+
+<script>
+/* ─── STATE ─── */
+var SK='ge-monitor-v3';
+var DEF={
+  title:'SLOT MONITOR',
+  sub:'DIFF DASHBOARD // CLICK TO EDIT TITLE',
+  units:[],
+  data:{}
+};
+
+var S=JSON.parse(JSON.stringify(DEF));
+var CU='';
+var editU=null, etabIdx=0;
+var CM={}, AM={};
+
+/* ─── SAVE / LOAD ─── */
+function save(){
+  try{
+    localStorage.setItem(SK,JSON.stringify({title:S.title,sub:S.sub,units:S.units,data:S.data,cu:CU}));
+    toast('✓ SAVED',false);
+  }catch(e){ toast('⚠ SAVE FAILED',true); }
+}
+function load(){
+  try{
+    var raw=localStorage.getItem(SK);
+    if(!raw) return;
+    var d=JSON.parse(raw);
+    if(d.title) S.title=d.title;
+    if(d.sub!=null) S.sub=d.sub;
+    if(d.units&&Array.isArray(d.units)) S.units=d.units;
+    if(d.data) S.data=d.data;
+    if(d.cu&&d.units&&d.units.indexOf(d.cu)>=0) CU=d.cu;
+  }catch(e){}
+}
+
+/* ─── TOAST ─── */
+function toast(msg,err){
+  var t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.background=err?'rgba(255,23,68,0.12)':'rgba(0,245,255,0.10)';
+  t.style.border=err?'1px solid rgba(255,23,68,0.5)':'1px solid rgba(0,245,255,0.4)';
+  t.style.color=err?'var(--rd)':'var(--cy)';
+  t.style.opacity='1'; t.style.transform='translateX(-50%) translateY(0)';
+  clearTimeout(t._t); t._t=setTimeout(function(){ t.style.opacity='0'; t.style.transform='translateX(-50%) translateY(10px)'; },2200);
+}
+
+/* ─── HELPERS ─── */
+function cum(rows){ var c=0; return rows.map(function(r){ c+=r.diff; return {date:r.date,diff:r.diff,cum:c}; }); }
+function fin(u){ var d=S.data[u]; if(!d||!d.length) return 0; return cum(d).slice(-1)[0].cum; }
+function fmt(n){ return (n>=0?'+':'')+n.toLocaleString(); }
+function hasUnits(){ return S.units.length>0; }
+function hasData(u){ return S.data[u]&&S.data[u].length>0; }
+
+/* ─── BOOT ─── */
+var lines=['SYSTEM CORE... INITIALIZING','PROBABILITY ENGINE... ANALYZING','>> ENTER SYSTEM'];
+var bi=0, btEl=document.getElementById('bt');
+function typeL(){
+  if(bi>=lines.length) return;
+  var line=lines[bi++]; var ci=0;
+  btEl.textContent+=(bi>1?'\n':'');
+  function tc(){
+    if(ci<line.length){
+      var ls=btEl.textContent.split('\n'); ls[ls.length-1]=line.slice(0,++ci)+(ci<line.length?'▌':''); btEl.textContent=ls.join('\n');
+      setTimeout(tc,22);
+    } else {
+      if(line.indexOf('>> ENTER')===0){
+        var parts=btEl.innerHTML.split('\n');
+        parts[parts.length-1]='<span style="color:#ff00cc;text-shadow:0 0 14px #ff00cc,0 0 30px rgba(255,0,204,0.5);font-size:14px;letter-spacing:0.2em">'+parts[parts.length-1]+'</span>';
+        btEl.innerHTML=parts.join('\n');
+      }
+      setTimeout(typeL,150);
+    }
+  }
+  tc();
+}
+typeL();
+setTimeout(function(){ document.getElementById('bb').style.width='100%'; },100);
+setTimeout(function(){ document.getElementById('boot').classList.add('done'); setTimeout(function(){ var b=document.getElementById('boot'); if(b) b.style.display='none'; },500); },3900);
+
+/* ─── PARTICLES ─── */
+var pc=document.getElementById('pc'), px=pc.getContext('2d');
+function rpc(){ pc.width=window.innerWidth; pc.height=window.innerHeight; }
+rpc(); window.addEventListener('resize',rpc);
+var pts=[];
+for(var i=0;i<50;i++) pts.push({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,r:Math.random()*1.3+0.3,vx:(Math.random()-0.5)*0.3,vy:-Math.random()*0.5-0.1,a:Math.random()*0.5+0.1,c:Math.random()>0.6?'#ff00cc':'#00f5ff'});
+function ap(){
+  px.clearRect(0,0,pc.width,pc.height);
+  pts.forEach(function(p){ p.x+=p.vx; p.y+=p.vy; if(p.y<-4){p.y=pc.height+4;p.x=Math.random()*pc.width;} px.beginPath(); px.arc(p.x,p.y,p.r,0,Math.PI*2); px.fillStyle=p.c+Math.round(p.a*255).toString(16).padStart(2,'0'); px.fill(); });
+  requestAnimationFrame(ap);
+}
+ap();
+
+/* ─── TITLE EDIT ─── */
+function openTitleEdit(){
+  document.getElementById('tTtl').value=S.title;
+  document.getElementById('tSub').value=S.sub;
+  document.getElementById('titleMo').classList.add('sh');
+}
+function closeTitleEdit(){ document.getElementById('titleMo').classList.remove('sh'); }
+document.getElementById('titleMo').addEventListener('click',function(e){ if(e.target===this) closeTitleEdit(); });
+function applyTitle(){
+  var t=document.getElementById('tTtl').value.trim();
+  var s=document.getElementById('tSub').value.trim();
+  if(t) S.title=t;
+  S.sub=s;
+  document.getElementById('ttl').textContent=S.title;
+  document.getElementById('sub').textContent=S.sub||'DIFF DASHBOARD';
+  closeTitleEdit();
+  save();
+}
+
+/* ─── BUILD ─── */
+function buildAll(){
+  document.getElementById('ttl').textContent=S.title;
+  document.getElementById('sub').textContent=S.sub;
+  var empty=!hasUnits();
+  document.getElementById('emptyState').classList.toggle('sh',empty);
+  document.getElementById('addDataBtn').style.display=empty?'none':'';
+  buildTabs(); buildRanking(); buildPanels();
+}
+
+function buildTabs(){
+  var el=document.getElementById('tabsEl'); el.innerHTML='';
+  var sel=document.getElementById('mUnit'); sel.innerHTML='';
+  S.units.forEach(function(u){
+    if(!S.data[u]) return;
+    var f=fin(u);
+    var wrap=document.createElement('div'); wrap.className='tb-wrap';
+    var btn=document.createElement('button');
+    btn.className='tb '+(f>0?'pos':f<0?'neg':'')+(u===CU?' act':'');
+    btn.textContent=u; btn.id='tb-'+u;
+    btn.onclick=function(){ switchTab(u); };
+    var del=document.createElement('button');
+    del.className='tb-del'; del.textContent='✕'; del.title='削除';
+    del.onclick=function(e){ e.stopPropagation(); removeUnit(u); };
+    wrap.appendChild(btn); wrap.appendChild(del);
+    el.appendChild(wrap);
+    var o=document.createElement('option'); o.value=u; o.textContent=u; sel.appendChild(o);
+  });
+  if(hasUnits()){
+    var addBtn=document.createElement('button');
+    addBtn.className='addtb'; addBtn.textContent='＋'; addBtn.title='台を追加';
+    addBtn.onclick=function(){ openQuick(); };
+    el.appendChild(addBtn);
+  }
+}
+
+function switchTab(u){
+  if(!S.data[u]) return;
+  CU=u;
+  S.units.forEach(function(u2){
+    var p=document.getElementById('pn-'+u2); if(p) p.classList.toggle('act',u2===u);
+    var t=document.getElementById('tb-'+u2); if(t) t.classList.toggle('act',u2===u);
+  });
+  setTimeout(function(){ drawChart(u); },50);
+}
+
+function buildRanking(){
+  var wrap=document.getElementById('rankBox-wrap'); wrap.innerHTML='';
+  var ranked=S.units.filter(function(u){ return S.data[u]&&S.data[u].length>0; }).slice().sort(function(a,b){ return fin(b)-fin(a); });
+  if(!ranked.length) return;
+  var maxA=Math.max.apply(null,ranked.map(function(u){ return Math.abs(fin(u)); }))||1;
+  var medals=['🥇','🥈','🥉'];
+  var html='';
+  ranked.forEach(function(u,i){
+    var f=fin(u), bw=Math.round(Math.abs(f)/maxA*100), col=f>=0?'#00ff99':'#ff1744';
+    var med=i<3?medals[i]:'<span style="color:var(--cd)">'+(i+1)+'</span>';
+    html+='<div class="ri"><div class="rn">'+med+'</div>'
+      +'<div class="ru" style="color:'+col+'" onclick="switchTab(\''+u+'\')">'+u+'</div>'
+      +'<div class="rbw"><div class="rbb" style="width:'+bw+'%;background:'+col+';opacity:0.7"></div></div>'
+      +'<div class="rv" style="color:'+col+'">'+fmt(f)+'</div></div>';
+  });
+  var box=document.createElement('div'); box.className='rb';
+  box.innerHTML='<div class="bl">// UNIT RANKING</div>'+html;
+  wrap.appendChild(box);
+}
+
+function buildPanels(){
+  var el=document.getElementById('panels'); el.innerHTML='';
+  S.units.forEach(function(u){
+    if(!S.data[u]) return;
+    var data=cum(S.data[u]), vals=data.map(function(d){ return d.cum; });
+    var maxC=vals.length?Math.max.apply(null,vals):0;
+    var minC=vals.length?Math.min.apply(null,vals):0;
+    var tot=vals.length?vals[vals.length-1]:0;
+    CM[u]={data:data,vals:vals,maxC:maxC,minC:minC};
+    var pn=document.createElement('div');
+    pn.className='pn'+(u===CU?' act':''); pn.id='pn-'+u;
+    var noData=!data.length;
+    pn.innerHTML='<div class="sts">'
+      +'<div class="st"><div class="sl2">// TOTAL DIFF</div><div class="sv '+(tot>=0?'pos':'neg')+'" id="tt-'+u+'">'+(noData?'---':fmt(tot))+'</div></div>'
+      +'<div class="st"><div class="sl2">// PEAK</div><div class="sv pos" id="mx-'+u+'">'+(noData?'---':fmt(maxC))+'</div></div>'
+      +'<div class="st"><div class="sl2">// FLOOR</div><div class="sv neg" id="mn-'+u+'">'+(noData?'---':fmt(minC))+'</div></div>'
+      +'</div>'
+      +'<div class="cb"><div class="bl">CUMULATIVE DIFF — UNIT '+u+'</div>'
+      +(noData?'<div style="text-align:center;padding:40px;font-size:10px;color:var(--cd)">// NO DATA — USE DATA INPUT TO ADD RECORDS</div>':'<canvas id="cv-'+u+'" height="240"></canvas>')
+      +'</div>'
+      +'<div class="tbl"><div class="tblh"><span class="tblhl">DAILY DATA STREAM</span><button class="edtbtn" onclick="openEdit(\'data\',\''+u+'\')">✏ EDIT DATA</button></div>'
+      +'<table><thead><tr><th>DATE</th><th>DIFF</th><th>CUMUL</th></tr></thead><tbody id="tb-body-'+u+'"></tbody></table>'
+      +(noData?'<div style="text-align:center;padding:20px;font-size:9px;color:var(--ck)">// EMPTY</div>':'')
+      +'</div>';
+    el.appendChild(pn);
+    if(!noData) rebuildTable(u,data);
+  });
+}
+
+function rebuildTable(u,data){
+  var tb=document.getElementById('tb-body-'+u); if(!tb) return;
+  tb.innerHTML='';
+  data.forEach(function(d){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td class="dc">'+d.date+'</td><td class="'+(d.diff>=0?'pos':'neg')+'">'+fmt(d.diff)+'</td><td class="'+(d.cum>=0?'pos':'neg')+'">'+fmt(d.cum)+'</td>';
+    tb.appendChild(tr);
+  });
+}
+
+function rebuildUnit(u){
+  var data=cum(S.data[u]), vals=data.map(function(d){ return d.cum; });
+  var maxC=vals.length?Math.max.apply(null,vals):0;
+  var minC=vals.length?Math.min.apply(null,vals):0;
+  var tot=vals.length?vals[vals.length-1]:0;
+  CM[u]={data:data,vals:vals,maxC:maxC,minC:minC};
+  var te=document.getElementById('tt-'+u); if(te){ te.textContent=fmt(tot); te.className='sv '+(tot>=0?'pos':'neg'); }
+  var me=document.getElementById('mx-'+u); if(me) me.textContent=fmt(maxC);
+  var ne=document.getElementById('mn-'+u); if(ne) ne.textContent=fmt(minC);
+  rebuildTable(u,data);
+  setTimeout(function(){ drawChart(u); },50);
+  buildRanking(); buildTabs();
+}
+
+/* ─── CHART ─── */
+function drawChart(u){
+  var e=CM[u]; if(!e||!e.vals.length) return;
+  var cv=document.getElementById('cv-'+u); if(!cv) return;
+  var dpr=window.devicePixelRatio||1, W=cv.parentElement.clientWidth-20, H=240;
+  cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+'px'; cv.style.height=H+'px';
+  var ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
+  var vals=e.vals, data=e.data, n=vals.length;
+  var maxV=Math.max.apply(null,vals.concat([0])), minV=Math.min.apply(null,vals.concat([0])), span=maxV-minV||1;
+  var PL=56,PR=16,PT=14,PB=50,CW=W-PL-PR,CH=H-PT-PB;
+  var tx=function(i){ return n>1?PL+(i/(n-1))*CW:PL+CW/2; };
+  var ty=function(v){ return PT+(1-(v-minV)/span)*CH; };
+  var CY='#00f5ff',GN='#00ff99',RD='#ff1744';
+  var zY=ty(0);
+  var minI=vals.indexOf(Math.min.apply(null,vals)), maxI=vals.indexOf(Math.max.apply(null,vals));
+
+  // Grid step
+  var range=maxV-minV||2000;
+  var step=Math.pow(10,Math.floor(Math.log10(range/4)));
+  var gridSteps=[-4,-3,-2,-1,0,1,2,3,4].map(function(x){return x*step*Math.ceil(range/4/step);});
+
+  function drawStatic(){
+    gridSteps.forEach(function(g){
+      if(g<minV-step*0.5||g>maxV+step*0.5) return;
+      var y=ty(g);
+      ctx.save(); ctx.setLineDash(g===0?[]:[2,7]);
+      ctx.strokeStyle=g===0?'rgba(0,245,255,0.45)':'rgba(0,245,255,0.07)'; ctx.lineWidth=g===0?1.2:0.8;
+      ctx.beginPath(); ctx.moveTo(PL,y); ctx.lineTo(W-PR,y); ctx.stroke(); ctx.restore();
+      ctx.fillStyle=g===0?'rgba(0,245,255,0.9)':'rgba(0,245,255,0.3)';
+      ctx.font='10px "Share Tech Mono",monospace'; ctx.textAlign='right';
+      var label=Math.abs(g)>=1000?(g>=0?'+':'')+(g/1000).toFixed(0)+'k':(g>=0?'+':'')+g;
+      ctx.fillText(label,PL-5,y+4);
+    });
+  }
+
+  function drawFrame(prog,pingP){
+    ctx.clearRect(0,0,W,H); drawStatic();
+    var vi=Math.min(Math.floor(prog*(n-1)),n-1);
+    if(n===1) vi=0;
+    var sv=vals.slice(0,vi+1);
+    if(n>1){
+      ctx.beginPath(); ctx.moveTo(tx(0),zY);
+      sv.forEach(function(v,i){ ctx.lineTo(tx(i),ty(v)); });
+      ctx.lineTo(tx(vi),zY); ctx.closePath();
+      var gP=ctx.createLinearGradient(0,PT,0,zY); gP.addColorStop(0,'rgba(0,255,153,0.3)'); gP.addColorStop(1,'rgba(0,245,255,0.02)');
+      ctx.fillStyle=gP; ctx.fill();
+      ctx.save(); ctx.beginPath(); ctx.rect(PL,zY,CW,PT+CH-zY); ctx.clip();
+      ctx.beginPath(); ctx.moveTo(tx(0),zY);
+      sv.forEach(function(v,i){ ctx.lineTo(tx(i),ty(v)); });
+      ctx.lineTo(tx(vi),zY); ctx.closePath();
+      var gN=ctx.createLinearGradient(0,zY,0,PT+CH); gN.addColorStop(0,'rgba(255,0,204,0.04)'); gN.addColorStop(1,'rgba(255,23,68,0.3)');
+      ctx.fillStyle=gN; ctx.fill(); ctx.restore();
+      [[CY,10,0.1],[CY,4,0.28],[CY,1.8,1]].forEach(function(cfg){
+        ctx.beginPath(); sv.forEach(function(v,i){ i===0?ctx.moveTo(tx(i),ty(v)):ctx.lineTo(tx(i),ty(v)); });
+        ctx.strokeStyle='rgba(0,245,255,'+cfg[2]+')'; ctx.lineWidth=cfg[1]; ctx.lineJoin='round'; ctx.stroke();
+      });
+    }
+    if(prog<1&&n>1){
+      var tipX=tx(vi),tipY=ty(vals[vi]);
+      [[8,'rgba(0,245,255,0.15)'],[4,'rgba(0,245,255,0.5)'],[2,CY]].forEach(function(c){ ctx.beginPath(); ctx.arc(tipX,tipY,c[0],0,Math.PI*2); ctx.fillStyle=c[1]; ctx.fill(); });
+    }
+    sv.forEach(function(_,i){ ctx.beginPath(); ctx.arc(tx(i),ty(vals[i]),2,0,Math.PI*2); ctx.fillStyle='rgba(0,245,255,0.35)'; ctx.fill(); });
+    sv.forEach(function(_,i){
+      if(n<=1) return;
+      ctx.save(); ctx.fillStyle='rgba(0,245,255,0.4)'; ctx.font='9px "Share Tech Mono",monospace'; ctx.textAlign='right'; ctx.translate(tx(i),PT+CH+9); ctx.rotate(-Math.PI/4); ctx.fillText(data[i].date,0,0); ctx.restore();
+    });
+    var keys=n>1?[[minI,RD],[maxI,GN],[n-1,CY]]:[[0,CY]];
+    keys.forEach(function(kc){
+      var ki=kc[0],color=kc[1];
+      if(vi<ki) return;
+      var x=tx(ki),y=ty(vals[ki]);
+      if(pingP>0){
+        [0,0.33,0.66].forEach(function(off){ var p2=(pingP+off)%1,r=p2*22,a=(1-p2)*0.55; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.strokeStyle=color+Math.round(a*255).toString(16).padStart(2,'0'); ctx.lineWidth=1.5; ctx.stroke(); });
+      }
+      ctx.beginPath(); ctx.arc(x,y,5,0,Math.PI*2); ctx.fillStyle=color+'cc'; ctx.shadowColor=color; ctx.shadowBlur=14; ctx.fill(); ctx.shadowBlur=0;
+      ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2); ctx.fillStyle=color; ctx.fill();
+      ctx.fillStyle=color; ctx.font='bold 9px "Share Tech Mono",monospace'; ctx.textAlign='center';
+      ctx.fillText(fmt(vals[ki]),x,vals[ki]>=0?y-16:y+22);
+    });
+  }
+
+  if(AM[u]) cancelAnimationFrame(AM[u]);
+  var ls=null,lp=0,pp=0;
+  function ml(now){
+    if(!ls) ls=now;
+    var t=Math.min((now-ls)/2000,1); lp=t<0.5?2*t*t:-1+(4-2*t)*t;
+    if(lp>=1) pp=((now-ls-2000)%1400)/1400;
+    drawFrame(lp,lp>=1?pp:0);
+    AM[u]=requestAnimationFrame(ml);
+  }
+  AM[u]=requestAnimationFrame(ml);
+}
+
+/* ─── ADD MODAL ─── */
+function openAdd(){
+  if(!hasUnits()){ toast('⚠ 先に台を追加してください',true); return; }
+  document.getElementById('mUnit').value=CU;
+  document.getElementById('mDate').value='';
+  document.getElementById('mDiff').value='';
+  document.getElementById('mMsg').textContent='';
+  document.getElementById('addMo').classList.add('sh');
+}
+function closeAdd(){ document.getElementById('addMo').classList.remove('sh'); }
+document.getElementById('addMo').addEventListener('click',function(e){ if(e.target===this) closeAdd(); });
+
+function submitData(){
+  var u=document.getElementById('mUnit').value;
+  var date=document.getElementById('mDate').value.trim();
+  var diff=parseInt(document.getElementById('mDiff').value);
+  var msg=document.getElementById('mMsg');
+  if(!date){ msg.style.color='var(--rd)'; msg.textContent='// DATE を入力してください'; return; }
+  if(isNaN(diff)){ msg.style.color='var(--rd)'; msg.textContent='// 差枚は数値で入力してください'; return; }
+  if(!S.data[u]) S.data[u]=[];
+  for(var i=0;i<S.data[u].length;i++){ if(S.data[u][i].date===date){ msg.style.color='var(--rd)'; msg.textContent='// '+date+' は既に存在します'; return; } }
+  S.data[u].push({date:date,diff:diff});
+  msg.style.color='var(--gn)'; msg.textContent='// '+u+' '+date+' ('+fmt(diff)+') 追加しました';
+
+  // If first data for this unit, rebuild panel (to replace "no data" placeholder)
+  if(S.data[u].length===1){ buildAll(); setTimeout(function(){ switchTab(u); },80); }
+  else { rebuildUnit(u); }
+  save();
+  setTimeout(closeAdd,800);
+}
+
+/* ─── EDIT MODAL ─── */
+function openEdit(tab,u){
+  document.getElementById('eTtl').value=S.title;
+  document.getElementById('eSub').value=S.sub;
+  buildULE(); buildChips();
+  var idx=tab==='data'?2:tab==='units'?1:0;
+  setEtab(idx);
+  if(tab==='data'&&u) selDataU(u);
+  document.getElementById('editMo').classList.add('sh');
+}
+function closeEdit(){ document.getElementById('editMo').classList.remove('sh'); }
+document.getElementById('editMo').addEventListener('click',function(e){ if(e.target===this) closeEdit(); });
+
+function setEtab(i){
+  etabIdx=i;
+  document.querySelectorAll('.etb').forEach(function(b,j){ b.classList.toggle('act',j===i); });
+  document.querySelectorAll('.ep').forEach(function(p,j){ p.classList.toggle('act',j===i); });
+}
+
+function buildULE(){
+  var c=document.getElementById('uleEl'); c.innerHTML='';
+  S.units.forEach(function(u){
+    var item=document.createElement('div'); item.className='uli'; item.dataset.orig=u;
+    var f=fin(u);
+    item.innerHTML='<input type="text" value="'+u+'" placeholder="台番">'
+      +'<div style="font-size:9px;color:'+(f>=0?'var(--gn)':'var(--rd)')+';font-family:Orbitron,sans-serif;min-width:68px;text-align:right">'+(S.data[u]&&S.data[u].length?fmt(f):'---')+'</div>'
+      +'<button class="db" onclick="this.closest(\'.uli\').remove()">✕</button>';
+    c.appendChild(item);
+  });
+}
+function addUnitRow(){
+  var c=document.getElementById('uleEl'); var item=document.createElement('div');
+  item.className='uli'; item.dataset.orig='';
+  item.innerHTML='<input type="text" placeholder="台番"><div style="font-size:9px;color:var(--cd);min-width:68px;text-align:right">NEW</div><button class="db" onclick="this.closest(\'.uli\').remove()">✕</button>';
+  c.appendChild(item);
+}
+
+function buildChips(){
+  var c=document.getElementById('chipsEl'); c.innerHTML='';
+  S.units.forEach(function(u){
+    if(!S.data[u]) return;
+    var btn=document.createElement('button'); btn.className='ch'+(u===editU?' act':'');
+    btn.textContent=u; btn.id='ch-'+u; btn.onclick=function(){ selDataU(u); }; c.appendChild(btn);
+  });
+  if(!S.units.length){
+    c.innerHTML='<div style="font-size:9px;color:var(--cd);letter-spacing:0.1em">// 台を追加してください</div>';
+  }
+}
+function selDataU(u){
+  editU=u;
+  document.querySelectorAll('.ch').forEach(function(c){ c.classList.remove('act'); });
+  var ch=document.getElementById('ch-'+u); if(ch) ch.classList.add('act');
+  document.getElementById('dta').value=(S.data[u]||[]).map(function(r){ return r.date+','+r.diff; }).join('\n');
+  document.getElementById('dtaMsg').textContent='';
+}
+
+function saveDTA(){
+  if(!editU) return true;
+  var txt=document.getElementById('dta').value.trim();
+  var msg=document.getElementById('dtaMsg');
+  var lines=txt.split('\n'); var rows=[];
+  for(var i=0;i<lines.length;i++){
+    var line=lines[i].trim(); if(!line) continue;
+    var p=line.split(',');
+    if(p.length<2){ msg.style.color='var(--rd)'; msg.textContent='// 行'+(i+1)+': カンマが必要です'; return false; }
+    var date=p[0].trim(), diff=parseInt(p[1].trim().replace(/[^0-9\-]/g,''));
+    if(!date||isNaN(diff)){ msg.style.color='var(--rd)'; msg.textContent='// 行'+(i+1)+': フォーマットエラー'; return false; }
+    rows.push({date:date,diff:diff});
+  }
+  msg.textContent=''; S.data[editU]=rows; return true;
+}
+
+function applyEdit(){
+  if(etabIdx===2){ if(!saveDTA()) return; }
+  S.title=document.getElementById('eTtl').value.trim()||S.title;
+  S.sub=document.getElementById('eSub').value.trim();
+  var items=document.querySelectorAll('.uli');
+  var nu=[],nd={};
+  items.forEach(function(item){
+    var orig=item.dataset.orig, name=item.querySelector('input').value.trim();
+    if(!name) return;
+    nu.push(name);
+    nd[name]=orig&&S.data[orig]?S.data[orig]:(S.data[name]||[]);
+  });
+  S.units=nu; S.data=nd;
+  if(S.units.indexOf(CU)<0) CU=S.units[0]||'';
+  closeEdit(); buildAll();
+  if(CU) setTimeout(function(){ drawChart(CU); },100);
+  save();
+}
+
+/* ─── REMOVE UNIT ─── */
+function removeUnit(u){
+  if(S.units.length<=1){ toast('⚠ 最低1台必要です',true); return; }
+  if(!confirm(u+' を削除しますか？データも消えます。')) return;
+  S.units=S.units.filter(function(x){ return x!==u; });
+  delete S.data[u];
+  if(CU===u) CU=S.units[0]||'';
+  buildAll(); if(CU) setTimeout(function(){ drawChart(CU); },50); save();
+}
+
+/* ─── QUICK ADD UNIT MODAL ─── */
+function openQuick(){
+  document.getElementById('quName').value='';
+  document.getElementById('quMsg').textContent='';
+  document.getElementById('quMo').classList.add('sh');
+  setTimeout(function(){ document.getElementById('quName').focus(); },100);
+}
+function closeQuick(){ document.getElementById('quMo').classList.remove('sh'); }
+document.getElementById('quMo').addEventListener('click',function(e){ if(e.target===this) closeQuick(); });
+function submitQuick(){
+  var name=document.getElementById('quName').value.trim();
+  var msg=document.getElementById('quMsg');
+  if(!name){ msg.style.color='var(--rd)'; msg.textContent='// 台番号を入力してください'; return; }
+  if(S.units.indexOf(name)>=0){ msg.style.color='var(--rd)'; msg.textContent='// '+name+' は既に存在します'; return; }
+  S.units.push(name); S.data[name]=[];
+  CU=name; closeQuick(); buildAll();
+  setTimeout(function(){ if(CU&&S.data[CU]&&S.data[CU].length) drawChart(CU); },50);
+  save();
+  toast('// '+name+' を追加しました',false);
+}
+
+/* ─── INIT ─── */
+load();
+if(S.units.indexOf(CU)<0) CU=S.units[0]||'';
+buildAll();
+if(CU) setTimeout(function(){ drawChart(CU); },4200);
+</script>
+
+</body>
+</html>
